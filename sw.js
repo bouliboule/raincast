@@ -1,4 +1,4 @@
-const VERSION = 'raincast-v7';
+const VERSION = 'raincast-v8';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'api.js', 'i18n.js', 'weather.js', 'icons.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
