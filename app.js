@@ -206,7 +206,7 @@ const THEME_UI = {
   dark: ['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>'],
   eink: ['<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2"/></svg>'],
 };
-const THEME_COLOR = { light: '#ffe14d', dark: '#1b1b1f', eink: '#ffffff' };
+const THEME_COLOR = { light: '#e4e9f0', dark: '#2a2e35', eink: '#ffffff' };
 
 function applyTheme(th) {
   if (th === 'auto') delete document.documentElement.dataset.theme;
