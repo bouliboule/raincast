@@ -1,0 +1,34 @@
+{
+ "skill": "73165ebf.9b1b95ec",
+ "harness": "1.1",
+ "name": "Raincast",
+ "prompt": "turn my rain PWA (Raincast: Météo-France rain in the next hour, plus a morning, afternoon and evening outlook) into an iPhone widget; it must show the very precise 5-minute Météo-France forecast for the next hour",
+ "look": {
+  "level": 3,
+  "style": "Drops on glass",
+  "idea": "When rain starts or stops here, how hard",
+  "hero": "The rain headline under the place",
+  "archetype": "dots",
+  "palette": "rain-blue drops on a pale sky ground with deep navy ink; deep navy ground in dark mode",
+  "type": "default"
+ },
+ "hosts": [
+  "api.open-meteo.com",
+  "webservice.meteofrance.com"
+ ],
+ "location": true,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 15
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 15
+  }
+ ]
+}
