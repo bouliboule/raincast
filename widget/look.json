@@ -1,0 +1,15 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "rain in the next hour: when it starts or stops, how strong, per 15 min; then morning/afternoon/evening sky, temps, mm",
+  "asked": "",
+  "theme": false,
+  "build": "weather",
+  "things": ["rain gauge tube", "umbrella", "window with drops", "puddle", "radar map", "cloud"],
+  "ideas": [
+    {"name": "Rain gauge columns", "body": "the next hour as 4 water columns rising from one base line, deep blue water on a pale sky ground", "holds": "column height = rain per 15 min, headline names start or stop time", "detail": "no radar, no clouds drawn", "own": true, "ground": "#EAF2FB #1F6FD1 #0E2A4A, dark #0B1726", "type": "rounded", "rows": "period name, sky icon, high/low, mm in blue", "fit": 5, "calm": false},
+    {"name": "Umbrella verdict", "body": "a large umbrella icon open in blue when rain comes, closed in gray when dry, beside the start time", "holds": "umbrella state = rain within the hour, text = when", "detail": "intensity only in words", "own": false, "ground": "#FFFFFF #2F5BEA #111827, dark #111827", "type": "default", "rows": "period, icon, temps", "fit": 3, "calm": false},
+    {"name": "Drops on glass", "body": "a dot grid of 12 five-minute drops across the hour, darker drop = heavier rain", "holds": "dot strength = rain intensity per slot", "detail": "no axes", "own": true, "ground": "#DDE7F0 #3B6E9E #12263A, dark #101B26", "type": "default", "rows": "period chips", "fit": 4, "calm": false},
+    {"name": "Plain card", "body": "white card, ink headline, gray meta, blue bars for the hour", "holds": "headline = verdict, bars = mm per 15 min", "detail": "no ground color", "own": false, "ground": "#FFFFFF #1F6FD1 #1C1C1E, dark #1C1C1E", "type": "default", "rows": "period, icon, temps, mm", "fit": 4, "calm": true}
+  ]
+}

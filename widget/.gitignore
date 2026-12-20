@@ -1,0 +1,7 @@
+# Written by the widget checker on each run; only the sources and the sample reply are kept.
+*.svg
+index.html
+preview.json
+start.js
+kept/
+.rounds.json
