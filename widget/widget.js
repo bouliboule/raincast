@@ -25,6 +25,7 @@ const N = 9, HOUR = 3600000;   // Météo-France "pluie dans l'heure": 6 slots o
 const STRENGTH = ["", "light rain", "moderate rain", "heavy rain"];
 // The same unofficial webservice and public client token as the PWA's api.js (and the open-source meteofrance-api client). France only: elsewhere it answers 400.
 const MF = "https://webservice.meteofrance.com/rain?lang=en&token=__Wj7dVSTjV9YGu1guveLyDq0g7S7TfTjaHBTPTpO0kj8__";
+const PLACE = { name: "Paris", lat: 48.8566, lon: 2.3522 };   // a fixed place, Paris center (as the PWA's default): no location needed
 const white = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
 const skyOf = (c, day, size = 17) => skyGlyph(c === 0 ? "clear" : c <= 2 ? "partly" : c === 3 ? "cloud" : c <= 48 ? "fog" : c <= 57 ? "drizzle" : white(c) ? "snow" : c >= 95 ? "storm" : "rain", size, CLOUD, SUN, RAIN, !day);
 
@@ -36,7 +37,7 @@ const slotsOf = w => w?.rain?.slots ?? [];   // the whole hour of the last nowca
 // What the rest of the hour says, in words.
 const story = (ctx, all, zone) => {
   const none = { short: "–", level: 0, now: false, soon: false };
-  if (!ctx.state.w) return { head: ctx.loadError ? "No forecast yet" : "Finding you", ...none };
+  if (!ctx.state.w) return { head: ctx.loadError ? "No forecast yet" : "Loading forecast", ...none };
   if (!ctx.state.w.rain) return { head: "No rain radar here", ...none };
   const slots = all.filter(s => s.end > ctx.now);
   if (!slots.length) return { head: "Rain forecast is old", ...none };
@@ -78,9 +79,7 @@ widget = {
   initialState: { w: null, place: "" },
   refreshMinutes: 15,
   async load(ctx) {
-    let here;
-    try { here = await location.current({ maxAge: 600, place: true }); } catch (e) { if (!ctx.state.w) throw e; ctx.state.w = null; ctx.state.place = ""; return; }
-    const lat = here.latitude.toFixed(2), lon = here.longitude.toFixed(2);
+    const { lat, lon } = PLACE;
     const [r, m] = await Promise.all([
       fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&hourly=temperature_2m,weather_code,precipitation,is_day&models=meteofrance_seamless&forecast_days=3&timezone=auto&timeformat=unixtime"),
       fetch(MF + "&lat=" + lat + "&lon=" + lon)]);
@@ -92,7 +91,7 @@ widget = {
     ctx.state.w = { zone: d.timezone, off: d.utc_offset_seconds ?? 0,
       rain: mf?.position?.rain_product_available && fc.length ? { at: (mf.updated_on ?? fc[0].dt) * 1000, slots: fc.map((f, i) => ({ at: f.dt * 1000, end: (fc[i + 1]?.dt ?? f.dt + step) * 1000, lv: Math.max(0, Math.min(3, (f.rain ?? 1) - 1)) })) } : null,
       h: h.time.map((t, i) => ({ at: t * 1000, temp: h.temperature_2m[i] == null ? null : F ? h.temperature_2m[i] * 9 / 5 + 32 : h.temperature_2m[i], code: h.weather_code[i], mm: h.precipitation[i] ?? 0, day: h.is_day[i] === 1 })).filter(x => x.temp != null && x.code != null) };
-    ctx.state.place = here.place?.city ?? here.place?.name ?? mf?.position?.name ?? "";
+    ctx.state.place = PLACE.name;
   },
   actions: { async refresh(ctx) { await widget.load(ctx); } },
   leftOut: { small: ["refresh"] },
@@ -101,7 +100,7 @@ widget = {
   render(ctx) {
     const f = ctx.family, W = ctx.width, H = ctx.height, w = ctx.state.w, zone = w?.zone ?? ctx.timeZone, LEFT = { maxWidth: "infinity", frameAlign: "leading" };
     const { t, second, round, root } = system({ ground: GROUND, well: TRACK, ink: INK, gray: GRAY, accent: RAIN, muted: MUTED });
-    const slots = slotsOf(w), st = story(ctx, slots, zone), place = ctx.state.place || "Here", small = f === "small";
+    const slots = slotsOf(w), st = story(ctx, slots, zone), place = ctx.state.place || PLACE.name, small = f === "small";
     // The time of the nowcast, always shown: iOS can reload the widget late.
     const asOf = w?.rain ? clock(w.rain.at, ctx, zone) : null;
     const label = second(small ? (asOf ? "As of " + asOf : place) : place + (asOf ? " · as of " + asOf : ""), 15, { ...LEFT, height: 18, minScale: small ? 0.7 : 0.8 });
@@ -156,7 +155,7 @@ widget = {
     circular: ctx => { const st = story(ctx, slotsOf(ctx.state.w), ctx.state.w?.zone ?? ctx.timeZone);
       return VStack({ spacing: 0 }, Icon(st.now ? "umbrella" : "drop", { font: 17, style: st.level ? "fill" : undefined, label: st.level ? "Rain" : "No rain" }), Text(st.short, { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
     rectangular: ctx => { const slots = slotsOf(ctx.state.w), st = story(ctx, slots, ctx.state.w?.zone ?? ctx.timeZone);
-      return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, Text(ctx.state.w?.rain ? "Rain as of " + clock(ctx.state.w.rain.at, ctx, ctx.state.w.zone ?? ctx.timeZone) : "Rain · " + (ctx.state.place || "here"), { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 }),
+      return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, Text(ctx.state.w?.rain ? "Rain as of " + clock(ctx.state.w.rain.at, ctx, ctx.state.w.zone ?? ctx.timeZone) : "Rain · " + PLACE.name, { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 }),
         Text(st.head, { font: 15, lineLimit: 1, minScale: 0.6 }), drops(slots, ctx.now, 18, 148, "primary", "secondary")); },
     inline: ctx => Text(story(ctx, slotsOf(ctx.state.w), ctx.state.w?.zone ?? ctx.timeZone).head),
   },
