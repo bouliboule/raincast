@@ -1,5 +1,5 @@
 {
- "skill": "73165ebf.0c0b7153",
+ "skill": "73165ebf.22b558f0",
  "harness": "1.1",
  "name": "Raincast",
  "prompt": "turn my rain PWA (Raincast: Météo-France rain in the next hour, plus a morning, afternoon and evening outlook) into an iPhone widget; it must show the very precise 5-minute Météo-France forecast for the next hour; use a fixed place, Paris center, not my location",

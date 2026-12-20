@@ -50,11 +50,17 @@ const story = (ctx, all, zone) => {
     : { head: "Rain until " + clock(slots[stop].at, ctx, zone), short: clock(slots[stop].at, ctx, zone), level, now: true, soon };
 };
 
-// The motif: 1 drop per nowcast slot (5 min, then 10 min). Dry is a faint drop; rain fills it, deeper as it gets heavier. Past slots keep their room.
+// The motif: 1 drop per nowcast slot (5 min, then 10 min). The level of water in the drop is the strength, so it reads without color:
+// dry = empty outline, light = bottom quarter, moderate = half, heavy = full. Past slots keep their room.
 const DROP = [["M", 0.5, 0], ["C", 0.79, 0.27, 1, 0.48, 1, 0.65], ["A", 0.5, 0.647, 0.5, 0, 180], ["C", 0, 0.48, 0.21, 0.27, 0.5, 0], ["Z"]];
-const drops = (slots, now, h, width, color = RAIN, dry = MUTED) => { const n = slots.length || N, cell = width / n, dw = Math.min(Math.round(h * 12 / 17), Math.floor(cell - 3)), dh = Math.round(dw * 17 / 12);
+const WATER = [null,
+  [["M", 0.936, 0.82], ["A", 0.5, 0.647, 0.5, 29, 151], ["Z"]],
+  [["M", 0.01, 0.6], ["L", 0.99, 0.6], ["L", 1, 0.647], ["A", 0.5, 0.647, 0.5, 0, 180], ["Z"]],
+  DROP];
+const drops = (slots, now, h, width, color = RAIN, dry = MUTED) => { const n = slots.length || N, cell = width / n, dw = Math.min(Math.round(h * 12 / 17), Math.floor(cell - 2)), dh = Math.round(dw * 17 / 12);
   return HStack({ spacing: 0, width, height: h, label: "Rain in the next hour" }, Array.from({ length: n }, (_, i) => { const s = slots[i], lv = s ? s.lv : 0;
-    return ZStack({ width: cell, height: h, align: "bottom" }, draw(DROP, dw, dh, { fill: lv ? color : dry, opacity: [1, 0.45, 0.72, 1][lv], hidden: !!s && s.end <= now })); })); };
+    return ZStack({ width: cell, height: h, align: "bottom" }, ZStack({ width: dw, height: dh, hidden: !!s && s.end <= now },
+      lv ? draw(WATER[lv], dw, dh, { fill: color }) : null, draw(DROP, dw, dh, line(lv ? color : dry, dw > 14 ? 2 : 1.5)))); })); };
 
 // Morning, afternoon, evening (as the PWA), from the hourly forecast, worked out at each render.
 const PERIODS = [["morning", 6, 12], ["afternoon", 12, 18], ["evening", 18, 24]];
