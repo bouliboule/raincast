@@ -9,7 +9,7 @@ Installable PWA, plain ES modules, no build step. README.md says what it does an
 ## Checks
 
 ```bash
-node --test test/
+node --test test/*.test.mjs
 for f in *.js; do node --check "$f" || exit 1; done
 ```
 
